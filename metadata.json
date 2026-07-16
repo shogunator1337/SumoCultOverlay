@@ -1,0 +1,6 @@
+{
+  "name": "Sumo OBS Overlay",
+  "description": "A real-time stats and match history overlay for sumo wrestling broadcasts, suitable for OBS browser sources.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
