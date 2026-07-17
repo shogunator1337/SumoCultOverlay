@@ -181,7 +181,7 @@ export function getRankWeight(rank: string): number {
   } else if (clean.startsWith("KOMUSUBI") || clean.startsWith("K")) {
     base = 70000;
     remaining = clean.startsWith("KOMUSUBI") ? clean.slice(8) : clean.slice(1);
-  } else if (clean.startsWith("MAEGASHIRA") || (clean.startsWith("M") && !clean.startsWith("MS") && !clean.startsWith("MAK"))) {
+  } else if (clean.startsWith("MAEGASHIRA") || (clean.startsWith("M") && !clean.startsWith("MS") && !clean.startsWith("MAK") && !clean.startsWith("MAE"))) {
     base = 60000;
     remaining = clean.startsWith("MAEGASHIRA") ? clean.slice(10) : clean.slice(1);
   } else if (clean.startsWith("JURYO") || (clean.startsWith("J") && !clean.startsWith("JD") && !clean.startsWith("JK") && !clean.startsWith("JON"))) {
@@ -200,16 +200,16 @@ export function getRankWeight(rank: string): number {
     base = 10000;
     remaining = clean.startsWith("JONOKUCHI") ? clean.slice(9) : (clean.startsWith("JK") ? clean.slice(2) : clean.slice(2));
   } else if (clean.startsWith("MAE-ZUMO")) {
-    base = 7000;
+    base = 200;
     remaining = clean.slice(8);
   } else if (clean.startsWith("BANZUKE-GAI")) {
-    base = 4000;
+    base = 100;
     remaining = clean.slice(11);
   } else {
     base = 0;
   }
   
-  const match = remaining.match(/^(\d+)?([EW])?/i);
+  const match = remaining.trim().match(/^(\d+)?\s*([EW])?/i);
   let rankNumber = 1;
   let isEast = true;
   

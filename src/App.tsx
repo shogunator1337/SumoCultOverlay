@@ -342,7 +342,7 @@ export default function App() {
       }
 
       // 2. Fetch 1 division lower banzuke as fallback
-      const divisionsOrder: Division[] = ["Makuuchi", "Juryo", "Makushita", "Sandanme", "Jonidan", "Jonokuchi", "Mae-zumo", "Banzuke-gai"];
+      const divisionsOrder: string[] = ["Makuuchi", "Juryo", "Makushita", "Sandanme", "Jonidan", "Jonokuchi", "Mae-zumo", "Banzuke-gai"];
       const currentIndex = divisionsOrder.indexOf(div);
       if (currentIndex !== -1 && currentIndex < divisionsOrder.length - 1) {
         const lowerDiv = divisionsOrder[currentIndex + 1];
