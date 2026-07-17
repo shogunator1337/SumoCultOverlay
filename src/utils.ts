@@ -199,6 +199,12 @@ export function getRankWeight(rank: string): number {
   } else if (clean.startsWith("JONOKUCHI") || clean.startsWith("JK") || (clean.startsWith("JO") && !clean.startsWith("JONIDAN"))) {
     base = 10000;
     remaining = clean.startsWith("JONOKUCHI") ? clean.slice(9) : (clean.startsWith("JK") ? clean.slice(2) : clean.slice(2));
+  } else if (clean.startsWith("MAE-ZUMO")) {
+    base = 7000;
+    remaining = clean.slice(8);
+  } else if (clean.startsWith("BANZUKE-GAI")) {
+    base = 4000;
+    remaining = clean.slice(11);
   } else {
     base = 0;
   }

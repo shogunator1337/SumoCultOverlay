@@ -58,10 +58,10 @@ const renderRikishiFlag = (shusshin?: string) => {
   return (
     <span className="inline-flex items-center select-none" title={shusshin || name}>
       <img
-        src={`https://flagcdn.com/w80/${code}.png`}
-        srcSet={`https://flagcdn.com/w160/${code}.png 2x`}
+        src={`https://flagcdn.com/w160/${code}.png`}
+        srcSet={`https://flagcdn.com/w320/${code}.png 2x`}
         alt={name}
-        className="h-6 md:h-7 w-auto rounded border border-white/20 shadow-md object-cover"
+        className="h-12 md:h-14 w-auto rounded border border-white/20 shadow-md object-cover"
         style={{ aspectRatio: "3/2" }}
         referrerPolicy="no-referrer"
       />
@@ -342,7 +342,7 @@ export default function App() {
       }
 
       // 2. Fetch 1 division lower banzuke as fallback
-      const divisionsOrder: Division[] = ["Makuuchi", "Juryo", "Makushita", "Sandanme", "Jonidan", "Jonokuchi"];
+      const divisionsOrder: Division[] = ["Makuuchi", "Juryo", "Makushita", "Sandanme", "Jonidan", "Jonokuchi", "Mae-zumo", "Banzuke-gai"];
       const currentIndex = divisionsOrder.indexOf(div);
       if (currentIndex !== -1 && currentIndex < divisionsOrder.length - 1) {
         const lowerDiv = divisionsOrder[currentIndex + 1];
@@ -523,55 +523,6 @@ export default function App() {
     setBashoId(computedBasho);
     setDay(computedDay);
     setIsLive(computedLive);
-  };
-
-  // Quick helper to display weights & heights changes
-  const renderStatWithChange = (currentValue: number | undefined, history: any[] | undefined, unit: string, isWeight: boolean, isEast: boolean) => {
-    if (!currentValue) return "-";
-    if (!history || history.length < 2) {
-      return (
-        <div className={isEast ? "text-right" : "text-left"}>
-          <span className="font-black" style={{ fontSize: `${fontMultiplier * 1.35}rem` }}>{currentValue}{unit}</span>
-        </div>
-      );
-    }
-    
-    // Sort descending by bashoId to compare with previous
-    const sorted = [...history].sort((a, b) => b.bashoId.localeCompare(a.bashoId));
-    
-    // The previous tournament measurement
-    const prevItem = sorted[1];
-    const prevValue = prevItem ? (isWeight ? prevItem.weight : prevItem.height) : null;
-    
-    if (prevValue === null || prevValue === undefined || prevValue === currentValue) {
-      return (
-        <div className={isEast ? "text-right" : "text-left"}>
-          <span className="font-black" style={{ fontSize: `${fontMultiplier * 1.35}rem` }}>{currentValue}{unit}</span>
-        </div>
-      );
-    }
-    
-    const rawDiff = currentValue - prevValue;
-    const diff = parseFloat(rawDiff.toFixed(1));
-    
-    if (diff === 0) {
-      return (
-        <div className={isEast ? "text-right" : "text-left"}>
-          <span className="font-black" style={{ fontSize: `${fontMultiplier * 1.35}rem` }}>{currentValue}{unit}</span>
-        </div>
-      );
-    }
-    
-    const diffSign = diff > 0 ? "+" : "";
-    
-    return (
-      <div className={`flex flex-col ${isEast ? "items-end text-right" : "items-start text-left"}`}>
-        <span className="font-black" style={{ fontSize: `${fontMultiplier * 1.35}rem` }}>{currentValue}{unit}</span>
-        <span className={`block font-black ${diff > 0 ? "text-emerald-400" : "text-rose-500"}`} style={{ fontSize: `${fontMultiplier * 0.75}rem` }}>
-          {diffSign}{diff}{unit}
-        </span>
-      </div>
-    );
   };
 
   // Compute H2H metrics
@@ -1098,8 +1049,14 @@ export default function App() {
                 {/* Left Area: East Rikihi Stats Panel */}
                 <div id="overlay-east-rikishi" className="col-span-4 flex flex-col justify-end text-left leading-none">
                   <div className="mb-0.5">
-                    <div className="mb-1 leading-none">
+                    <div className="mb-1 leading-none flex items-center gap-2">
                       {renderRikishiFlag(eastProfile?.shusshin)}
+                      {eastProfile && eastProfile.kinboshi !== undefined && eastProfile.kinboshi > 0 && (
+                        <span className="flex items-center gap-1 text-amber-400 font-black font-mono text-2xl md:text-3xl">
+                          <span>⭐</span>
+                          <span>{eastProfile.kinboshi}</span>
+                        </span>
+                      )}
                     </div>
                     <h1 className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tighter uppercase leading-none text-white">
                       {eastProfile ? eastProfile.shikonaEn : activeMatch.eastShikona}
@@ -1113,15 +1070,30 @@ export default function App() {
                       {activeMatch.eastRank}
                     </span>
                     {eastBanzuke ? (
-                      <div className="flex items-baseline gap-1.5 leading-none">
+                      <div className="flex items-baseline gap-3 leading-none flex-wrap">
                         <span className="text-3xl md:text-4xl font-mono font-black leading-none">
                           <span className="text-emerald-400">{eastBanzuke.wins}</span>
                           <span className="text-zinc-500 mx-0.5">-</span>
                           <span className="text-rose-400">{eastBanzuke.losses}</span>
                         </span>
-                        <span className="text-[10px] md:text-xs text-zinc-500 uppercase font-bold tracking-widest leading-none">
-                          Current Record {eastBanzuke.absences > 0 && `(${eastBanzuke.absences} abs)`}
-                        </span>
+                        {eastProfile?.streak && (
+                          <span className={`text-xl md:text-2xl font-black font-sans leading-none ${
+                            eastProfile.streak.endsWith("W") ? "text-emerald-400" : "text-rose-400"
+                          }`}>
+                            {(() => {
+                              const match = eastProfile.streak.match(/^(\d+)([WL])$/);
+                              if (match) {
+                                return `${match[1]} ${match[2] === 'W' ? 'winning' : 'losing'} streak`;
+                              }
+                              return eastProfile.streak;
+                            })()}
+                          </span>
+                        )}
+                        {eastBanzuke.absences > 0 && (
+                          <span className="text-[10px] md:text-xs text-zinc-500 uppercase font-bold tracking-widest leading-none">
+                            ({eastBanzuke.absences} abs)
+                          </span>
+                        )}
                       </div>
                     ) : (
                       <span className="text-sm text-zinc-500 italic leading-none">загрузка...</span>
@@ -1130,15 +1102,15 @@ export default function App() {
                 </div>
 
                 {/* Center Area: Match head-to-head history & Physical statistics comparison */}
-                <div className="col-span-4 flex flex-col justify-between px-4 border-x border-zinc-800 pb-7">
+                <div className="col-span-4 flex flex-col justify-between px-4 border-x border-zinc-800 pb-7 overflow-visible">
                   
                   {/* Top: H2H Timeline & Arrows */}
-                  <div className="flex flex-col items-center mb-1 w-full">
+                  <div className="flex flex-col items-center mb-1 w-full overflow-visible">
                     <span className="text-xs uppercase tracking-widest text-zinc-400 mb-0.5 font-bold">
                       Head-to-Head History {h2hMatches.length > 0 ? `(${eastH2hWins} - ${westH2hWins})` : ""}
                     </span>
-                    <div className="flex items-center gap-1 w-full justify-center">
-                      <div className="flex items-center bg-zinc-900/95 px-2.5 py-1 rounded-full border border-zinc-800 max-w-full overflow-x-auto no-scrollbar">
+                    <div className="flex items-center gap-1 w-full justify-center overflow-visible">
+                      <div className="flex items-center bg-zinc-900/95 px-2.5 py-1 rounded-full border border-zinc-800 whitespace-nowrap overflow-visible z-20">
                         {isLoadingDetails ? (
                           <span className="text-[10px] text-zinc-500 animate-pulse px-2 py-0.5">Загрузка встреч...</span>
                         ) : h2hMatches.length === 0 ? (
@@ -1187,15 +1159,15 @@ export default function App() {
                         {/* Weight */}
                         {renderCompareRow(
                           "Weight",
-                          eastProfile ? renderStatWithChange(eastProfile.weight, eastProfile.measurementHistory, "kg", true, true) : "-",
-                          westProfile ? renderStatWithChange(westProfile.weight, westProfile.measurementHistory, "kg", true, false) : "-"
+                          eastProfile && eastProfile.weight ? <span className="font-extrabold leading-none" style={{ fontSize: `${fontMultiplier * 1.35}rem` }}>{eastProfile.weight} kg</span> : "-",
+                          westProfile && westProfile.weight ? <span className="font-extrabold leading-none" style={{ fontSize: `${fontMultiplier * 1.35}rem` }}>{westProfile.weight} kg</span> : "-"
                         )}
 
                         {/* Height */}
                         {renderCompareRow(
                           "Height",
-                          eastProfile ? renderStatWithChange(eastProfile.height, eastProfile.measurementHistory, "cm", false, true) : "-",
-                          westProfile ? renderStatWithChange(westProfile.height, westProfile.measurementHistory, "cm", false, false) : "-"
+                          eastProfile && eastProfile.height ? <span className="font-extrabold leading-none" style={{ fontSize: `${fontMultiplier * 1.35}rem` }}>{eastProfile.height} cm</span> : "-",
+                          westProfile && westProfile.height ? <span className="font-extrabold leading-none" style={{ fontSize: `${fontMultiplier * 1.35}rem` }}>{westProfile.height} cm</span> : "-"
                         )}
 
                         {/* Age */}
@@ -1208,24 +1180,8 @@ export default function App() {
                         {/* Highest Rank */}
                         {renderCompareRow(
                           "Highest Rank",
-                          <span className="font-extrabold leading-none">
-                            {eastRanks.highest !== "-" && eastRanks.highest === eastRanks.current ? (
-                              <span>
-                                {eastRanks.highest} <span className="text-[11px] font-black text-emerald-400 uppercase tracking-tight ml-1 block md:inline">(Current)</span>
-                              </span>
-                            ) : (
-                              eastRanks.highest
-                            )}
-                          </span>,
-                          <span className="font-extrabold leading-none">
-                            {westRanks.highest !== "-" && westRanks.highest === westRanks.current ? (
-                              <span>
-                                {westRanks.highest} <span className="text-[11px] font-black text-emerald-400 uppercase tracking-tight ml-1 block md:inline">(Current)</span>
-                              </span>
-                            ) : (
-                              westRanks.highest
-                            )}
-                          </span>
+                          <span className="font-extrabold leading-none">{eastRanks.highest}</span>,
+                          <span className="font-extrabold leading-none">{westRanks.highest}</span>
                         )}
 
                         {/* Heya (Stable/Club) where they train */}
@@ -1250,7 +1206,13 @@ export default function App() {
                 {/* Right Area: West Rikihi Stats Panel */}
                 <div id="overlay-west-rikishi" className="col-span-4 flex flex-col justify-end text-right leading-none">
                   <div className="mb-0.5">
-                    <div className="mb-1 leading-none">
+                    <div className="mb-1 leading-none flex items-center justify-end gap-2">
+                      {westProfile && westProfile.kinboshi !== undefined && westProfile.kinboshi > 0 && (
+                        <span className="flex items-center gap-1 text-amber-400 font-black font-mono text-2xl md:text-3xl">
+                          <span>{westProfile.kinboshi}</span>
+                          <span>⭐</span>
+                        </span>
+                      )}
                       {renderRikishiFlag(westProfile?.shusshin)}
                     </div>
                     <h1 className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tighter uppercase leading-none text-white">
@@ -1265,10 +1227,25 @@ export default function App() {
                       {activeMatch.westRank}
                     </span>
                     {westBanzuke ? (
-                      <div className="flex items-baseline justify-end gap-1.5 leading-none">
-                        <span className="text-[10px] md:text-xs text-zinc-500 uppercase font-bold tracking-widest leading-none">
-                          Current Record {westBanzuke.absences > 0 && `(${westBanzuke.absences} abs)`}
-                        </span>
+                      <div className="flex items-baseline justify-end gap-3 leading-none flex-wrap">
+                        {westBanzuke.absences > 0 && (
+                          <span className="text-[10px] md:text-xs text-zinc-500 uppercase font-bold tracking-widest leading-none">
+                            ({westBanzuke.absences} abs)
+                          </span>
+                        )}
+                        {westProfile?.streak && (
+                          <span className={`text-xl md:text-2xl font-black font-sans leading-none ${
+                            westProfile.streak.endsWith("W") ? "text-emerald-400" : "text-rose-400"
+                          }`}>
+                            {(() => {
+                              const match = westProfile.streak.match(/^(\d+)([WL])$/);
+                              if (match) {
+                                return `${match[1]} ${match[2] === 'W' ? 'winning' : 'losing'} streak`;
+                              }
+                              return westProfile.streak;
+                            })()}
+                          </span>
+                        )}
                         <span className="text-3xl md:text-4xl font-mono font-black leading-none">
                           <span className="text-emerald-400">{westBanzuke.wins}</span>
                           <span className="text-zinc-500 mx-0.5">-</span>
@@ -1294,27 +1271,27 @@ export default function App() {
                     <div className="absolute bottom-0 left-0 right-0 border-t border-zinc-800/80 pt-0.5 pb-0 px-3 z-30 select-none">
                       <div className="grid grid-cols-3 items-center w-full text-[9px] md:text-[11px] font-mono tracking-wide">
                         {/* Previous Match (aligned to right, adjacent to center) */}
-                        <div className="text-right pr-4 truncate text-500 hover:text-400 transition-colors text-white">
+                        <div className="text-right pr-4 truncate text-white transition-colors">
                           {prev ? (
                             <span className="inline-flex items-center gap-1.5">
                               <span className="truncate max-w-[120px] md:max-w-none">{prev.eastShikona} {getRankAbbreviation(prev.eastRank)} vs {getRankAbbreviation(prev.westRank)} {prev.westShikona}</span>
-                              <span className="text-600 font-bold text-white">&lt;</span>
+                              <span className="text-white font-bold">&lt;</span>
                             </span>
                           ) : null}
                         </div>
 
                         {/* Current Match (centered) */}
                         <div className="text-center px-1 flex justify-center">
-                          <span className="text-amber-500 font-extrabold bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded text-[10px] md:text-xs">
+                          <span className="text-amber-500 font-extrabold text-[10px] md:text-xs">
                             {curr.eastShikona} {getRankAbbreviation(curr.eastRank)} vs {getRankAbbreviation(curr.westRank)} {curr.westShikona}
                           </span>
                         </div>
 
                         {/* Next Match (aligned to left, adjacent to center) */}
-                        <div className="text-left pl-4 truncate text-500 hover:text-400 transition-colors text-white">
+                        <div className="text-left pl-4 truncate text-white transition-colors">
                           {next ? (
                             <span className="inline-flex items-center gap-1.5">
-                              <span className="text-600 font-bold text-white">&gt;</span>
+                              <span className="text-white font-bold">&gt;</span>
                               <span className="truncate max-w-[120px] md:max-w-none">{next.eastShikona} {getRankAbbreviation(next.eastRank)} vs {getRankAbbreviation(next.westRank)} {next.westShikona}</span>
                             </span>
                           ) : null}

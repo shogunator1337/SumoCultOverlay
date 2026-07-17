@@ -82,6 +82,8 @@ export interface RikishiProfile {
   intai: string | null;
   rankHistory?: RankHistoryItem[];
   measurementHistory?: MeasurementHistoryItem[];
+  kinboshi?: number;
+  streak?: string;
 }
 
 export interface RikishiMatchHistoryItem {

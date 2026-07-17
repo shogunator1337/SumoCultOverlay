@@ -6,3 +6,5 @@ coverage/
 *.log
 .env*
 !.env.example
+rikishi_data/*
+sumo_db.json
